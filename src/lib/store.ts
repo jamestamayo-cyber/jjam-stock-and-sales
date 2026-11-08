@@ -36,7 +36,7 @@ function seedSales(): Sale[] {
   const out: Sale[] = [];
   const weights = [9, 6, 3, 4, 3, 7, 5, 1, 2, 3, 0.4, 0.3, 2, 0.6, 1.2, 0.7, 0.2, 0.6];
   const now = new Date();
-  for (let d = 40; d >= 1; d--) {
+  for (let d = 40; d >= 0; d--) {
     const day = new Date(now);
     day.setDate(now.getDate() - d);
     const n = 4 + Math.floor(rnd() * 6);
@@ -46,7 +46,7 @@ function seedSales(): Sale[] {
       while (r > weights[idx]) { r -= weights[idx]; idx++; }
       const p = seedProducts[Math.min(idx, seedProducts.length - 1)];
       const qty = p.price > 5000 ? 1 : 1 + Math.floor(rnd() * 4);
-      day.setHours(8 + Math.floor(rnd() * 10), Math.floor(rnd() * 60));
+      day.setHours(d === 0 ? 8 : 8 + Math.floor(rnd() * 10), Math.floor(rnd() * 60));
       out.push({ id: `s${d}-${i}`, date: day.toISOString(), productId: p.id, qty, amount: qty * p.price, source: "Manual" });
     }
   }
