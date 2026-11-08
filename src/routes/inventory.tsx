@@ -46,7 +46,7 @@ function ProductDialog({ p, onClose }: { p: Product; onClose: () => void }) {
   const upsert = useStore((s) => s.upsertProduct);
   const [f, setF] = useState(p);
   const save = () => {
-    if (!f.name.trim()) return toast.error("Product name is required");
+    if (!f.name.trim()) return void toast.error("Product name is required");
     upsert({ ...f, id: f.id || newId() });
     toast.success(p.id ? `Updated ${f.name}` : `Added ${f.name}`);
     onClose();
@@ -80,7 +80,7 @@ function StockIn() {
   const [note, setNote] = useState("");
   const p = products.find((x) => x.id === pid);
   const submit = () => {
-    if (!p || qty < 1) return toast.error("Select a product and quantity");
+    if (!p || qty < 1) return void toast.error("Select a product and quantity");
     stockIn(pid, qty, note);
     toast.success(`Stock updated: ${p.name} ${p.stock} → ${p.stock + qty}`);
     setQty(1); setNote("");

@@ -4,7 +4,7 @@ import { persist } from "zustand/middleware";
 export type Role = "owner" | "cashier";
 export type Product = { id: string; name: string; category: string; stock: number; low: number; price: number };
 export type Sale = { id: string; date: string; productId: string; qty: number; amount: number; source: "Manual" | "CSV" };
-export type History = { id: string; date: string; productId: string; type: "Stock In" | "Sale" | "Adjustment"; qty: number; before: number; after: number; by: string; note?: string };
+export type History = { id: string; date: string; productId: string; type: "Stock In" | "Sale" | "Adjustment"; qty: number; before: number; after: number; by: string; note?: string | undefined };
 export type User = { id: string; name: string; username: string; role: Role; active: boolean };
 
 const P = (id: string, name: string, category: string, stock: number, low: number, price: number): Product => ({ id, name, category, stock, low, price });
@@ -43,8 +43,8 @@ function seedSales(): Sale[] {
     for (let i = 0; i < n; i++) {
       let r = rnd() * weights.reduce((a, b) => a + b, 0);
       let idx = 0;
-      while (r > weights[idx]) { r -= weights[idx]; idx++; }
-      const p = seedProducts[Math.min(idx, seedProducts.length - 1)];
+      while (r > weights[idx]!) { r -= weights[idx]!; idx++; }
+      const p = seedProducts[Math.min(idx, seedProducts.length - 1)]!;
       const qty = p.price > 5000 ? 1 : 1 + Math.floor(rnd() * 4);
       day.setHours(d === 0 ? 8 : 8 + Math.floor(rnd() * 10), Math.floor(rnd() * 60));
       out.push({ id: `s${d}-${i}`, date: day.toISOString(), productId: p.id, qty, amount: qty * p.price, source: "Manual" });
@@ -109,7 +109,7 @@ export const useStore = create<State>()(
         const p = get().products.find((x) => x.id === productId)!;
         set((s) => ({
           products: s.products.map((x) => (x.id === productId ? { ...x, stock: x.stock + qty } : x)),
-          history: [{ id: uid(), date: new Date().toISOString(), productId, type: "Stock In", qty, before: p.stock, after: p.stock + qty, by: s.userName, note }, ...s.history],
+          history: [{ id: uid(), date: new Date().toISOString(), productId, type: "Stock In" as const, qty, before: p.stock, after: p.stock + qty, by: s.userName, note }, ...s.history],
         }));
       },
       recordSales: (items, source) => {

@@ -67,7 +67,7 @@ function Manual() {
   const bad = overdraw(valid, products);
   const total = valid.reduce((a, l) => a + l.qty * (products.find((p) => p.id === l.productId)?.price ?? 0), 0);
   const save = () => {
-    if (!valid.length) return toast.error("Add at least one product");
+    if (!valid.length) return void toast.error("Add at least one product");
     if (bad.length) return;
     notify(record(valid, "Manual"));
     setLines([{ productId: "", qty: 1 }]);
@@ -111,7 +111,7 @@ const SAMPLE = "product,quantity\nSabon (Bar Soap),2\nBond Paper A4 (Ream),3\nPr
 function CsvUpload() {
   const products = useStore((s) => s.products);
   const record = useStore((s) => s.recordSales);
-  const [rows, setRows] = useState<{ name: string; qty: number; p?: Product }[]>([]);
+  const [rows, setRows] = useState<{ name: string; qty: number; p?: Product | undefined }[]>([]);
   const [file, setFile] = useState("");
   const [drag, setDrag] = useState(false);
   const ref = useRef<HTMLInputElement>(null);

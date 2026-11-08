@@ -70,7 +70,7 @@ function AddUser({ onClose }: { onClose: () => void }) {
             <SelectContent><SelectItem value="cashier">Cashier</SelectItem><SelectItem value="owner">Owner / Admin</SelectItem></SelectContent></Select></div>
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => { if (!name || !username) return toast.error("Name and username are required"); upsertUser({ id: newId(), name, username, role, active: true }); toast.success(`Added ${name}`); onClose(); }}>Save</Button></DialogFooter>
+          <Button onClick={() => { if (!name || !username) return void toast.error("Name and username are required"); upsertUser({ id: newId(), name, username, role, active: true }); toast.success(`Added ${name}`); onClose(); }}>Save</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
