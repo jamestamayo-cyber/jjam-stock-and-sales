@@ -16,9 +16,9 @@ const NAV: { to: string; label: string; icon: typeof Boxes; roles: Role[] }[] = 
 ];
 
 export function useHydratedStore() {
-  const [ready, setReady] = useState(useStore.persist.hasHydrated());
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (!useStore.persist.hasHydrated()) useStore.persist.rehydrate();
+    if (useStore.persist && !useStore.persist.hasHydrated()) useStore.persist.rehydrate();
     setReady(true);
   }, []);
   return ready;
