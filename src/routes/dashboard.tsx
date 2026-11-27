@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { AlertTriangle, Boxes, PackageX, TrendingUp } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { OwnerStockAlert } from "@/components/StockAlert";
 import { AppShell, StatusBadge } from "@/components/AppShell";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,7 @@ function Dashboard() {
   return (
     <AppShell title="Dashboard" subtitle={new Date().toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} allow={["owner"]}
       actions={<Button asChild><Link to="/sales">Record sale</Link></Button>}>
+      <OwnerStockAlert />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Today's sales" value={peso(todaySales)} icon={TrendingUp} tone="bg-accent text-primary" />
         <Stat label="Low on stock" value={low.length} icon={AlertTriangle} tone="bg-warning-soft text-warning-foreground" />

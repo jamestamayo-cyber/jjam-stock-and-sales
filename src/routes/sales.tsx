@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertOctagon, FileUp, Plus, Trash2, Upload } from "lucide-react";
+import { CashierStockAlert, OwnerStockAlert } from "@/components/StockAlert";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,9 +40,11 @@ function overdraw(lines: Line[], products: Product[]) {
 function Sales() {
   const products = useStore((s) => s.products);
   const sales = useStore((s) => s.sales);
+  const role = useStore((s) => s.role);
   const recent = [...sales].reverse().slice(0, 8);
   return (
     <AppShell title="Record Sales" subtitle="Bring sales from the counter POS into inventory" allow={["owner", "cashier"]}>
+      {role === "owner" ? <OwnerStockAlert /> : <CashierStockAlert />}
       <Tabs defaultValue="manual">
         <TabsList><TabsTrigger value="manual">Manual entry</TabsTrigger><TabsTrigger value="csv"><Upload className="mr-1 h-4 w-4" />Upload Sales CSV</TabsTrigger></TabsList>
         <TabsContent value="manual" className="mt-4"><Manual /></TabsContent>

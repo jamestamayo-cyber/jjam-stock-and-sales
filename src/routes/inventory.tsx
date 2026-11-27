@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PackagePlus, Pencil, Plus, Trash2 } from "lucide-react";
+import { OwnerStockAlert } from "@/components/StockAlert";
 import { AppShell } from "@/components/AppShell";
 import { ProductTable } from "@/components/ProductTable";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ function Inventory() {
   return (
     <AppShell title="Inventory" subtitle="Products, categories and stock movements" allow={["owner"]}
       actions={<Button onClick={() => setEditing({ ...empty })}><Plus className="h-4 w-4" /><span className="hidden sm:inline">Add product</span></Button>}>
+      <OwnerStockAlert />
       <Tabs defaultValue="products">
         <TabsList><TabsTrigger value="products">Products</TabsTrigger><TabsTrigger value="stockin">Stock-in</TabsTrigger><TabsTrigger value="categories">Categories</TabsTrigger><TabsTrigger value="history">History</TabsTrigger></TabsList>
         <TabsContent value="products" className="mt-4">
