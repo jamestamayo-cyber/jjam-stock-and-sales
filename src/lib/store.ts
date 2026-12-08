@@ -13,9 +13,11 @@ export const CODE_PREFIX: Record<string, string> = { Janitorial: "JAN", "Office 
 export const OUT_REASONS = ["Customer Delivery", "Damaged", "Internal Use", "Supplier Return"] as const;
 export const ADJ_REASONS = ["Counting Error", "Damaged / Spoiled", "Theft / Loss", "Expired", "Found Stock", "Encoding Error"] as const;
 
-export type Product = { id: string; code: string; name: string; category: string; unit: string; location: Location; barcode?: string; expiry?: string; stock: number; low: number; price: number };
+export type Product = { id: string; code: string; name: string; category: string; unit: string; location: Location; barcode?: string; expiry?: string; stock: number; low: number; price: number; cost?: number };
 export type Sale = { id: string; date: string; productId: string; qty: number; amount: number; source: "Manual" | "CSV"; ref: string; location: Location };
 export type History = { id: string; date: string; productId: string; type: "Stock In" | "Sale" | "Stock Out" | "Adjustment"; qty: number; before: number; after: number; by: string; ref?: string; note?: string };
+export type DeliveryStatus = "Scheduled" | "Out for Delivery" | "Delivered" | "Returned";
+export type Delivery = { id: string; date: string; productId: string; qty: number; ref: string; status: DeliveryStatus; recipient?: string; signoff?: string };
 export type User = { id: string; name: string; username: string; role: Role; active: boolean };
 export type Supplier = { id: string; name: string; contact: string; phone: string; supplies: string };
 export type ActionType = "Login" | "Sale Recorded" | "Stock-In" | "Delivery Release" | "Price Change" | "Stock Adjustment" | "Product Added";
@@ -88,7 +90,7 @@ const seedLogs: Activity[] = [
 
 type State = {
   role: Role | null; userName: string;
-  products: Product[]; categories: string[]; sales: Sale[]; history: History[]; users: User[]; suppliers: Supplier[]; logs: Activity[];
+  products: Product[]; categories: string[]; sales: Sale[]; history: History[]; deliveries: Delivery[]; users: User[]; suppliers: Supplier[]; logs: Activity[];
   login: (role: Role, name: string) => void;
   logout: () => void;
   upsertProduct: (p: Product) => void;
@@ -96,6 +98,8 @@ type State = {
   removeCategory: (c: string) => void;
   stockIn: (productId: string, qty: number, info: { supplier: string; ref: string }) => void;
   stockOut: (productId: string, qty: number, info: { reason: string; ref: string }) => void;
+  scheduleDelivery: (productId: string, qty: number, ref: string) => void;
+  updateDeliveryStatus: (deliveryId: string, status: DeliveryStatus, info?: { recipient: string; signoff: string }) => void;
   adjust: (productId: string, physical: number, reason: string) => void;
   recordSales: (items: { productId: string; qty: number }[], source: Sale["source"], ref?: string) => { name: string; before: number; after: number; low: number; qty: number; price: number }[];
   setLow: (productId: string, low: number) => void;
@@ -106,7 +110,7 @@ type State = {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const initial = () => ({
-  products: seedProducts, categories: CATEGORIES, sales: seedSales(), history: seedHistory, logs: seedLogs,
+  products: seedProducts, categories: CATEGORIES, sales: seedSales(), history: seedHistory, deliveries: [], logs: seedLogs,
   users: [
     { id: "u1", name: "Juan Tamayo", username: "owner", role: "owner" as Role, active: true },
     { id: "u2", name: "Maria Santos", username: "cashier1", role: "cashier" as Role, active: true },
@@ -166,6 +170,44 @@ export const useStore = create<State>()(
           if (qty > p.stock) throw new Error(`Only ${p.stock} available — cannot release ${qty}`);
           move(p, p.stock - qty, { type: "Stock Out", qty, ref, note: reason });
           log("Delivery Release", label(p), `−${qty} · ${ref || "no ref"} · ${reason}`);
+        },
+        scheduleDelivery: (productId, qty, ref) => {
+          if (qty < 1) throw new Error("Quantity must be at least 1");
+          const p = find(productId);
+          const reserved = get().deliveries
+            .filter((d) => d.productId === productId && d.status === "Scheduled")
+            .reduce((sum, d) => sum + d.qty, 0);
+          if (qty + reserved > p.stock) throw new Error(`Only ${Math.max(0, p.stock - reserved)} available to schedule`);
+          const delivery: Delivery = { id: uid(), date: new Date().toISOString(), productId, qty, ref, status: "Scheduled" };
+          set((s) => ({ deliveries: [delivery, ...s.deliveries] }));
+          log("Delivery Release", label(p), `Scheduled · ${qty} · ${ref || "no ref"}`);
+        },
+        updateDeliveryStatus: (deliveryId, status, info) => {
+          const delivery = get().deliveries.find((d) => d.id === deliveryId);
+          if (!delivery) throw new Error("Delivery not found");
+          const validTransition =
+            (delivery.status === "Scheduled" && status === "Out for Delivery") ||
+            (delivery.status === "Out for Delivery" && (status === "Delivered" || status === "Returned"));
+          if (!validTransition) throw new Error(`Cannot change delivery from ${delivery.status} to ${status}`);
+          const p = find(delivery.productId);
+          if (status === "Out for Delivery") {
+            get().stockOut(delivery.productId, delivery.qty, { reason: "Customer Delivery", ref: delivery.ref });
+          }
+          if (status === "Delivered" && (!info || !info.recipient.trim() || !info.signoff.trim())) {
+            throw new Error("Recipient name and sign-off reference are required");
+          }
+          if (status === "Returned") {
+            move(p, p.stock + delivery.qty, {
+              type: "Stock In", qty: delivery.qty, ref: delivery.ref, note: "Returned delivery",
+            });
+            log("Stock-In", label(p), `+${delivery.qty} · ${delivery.ref || "no ref"} · Returned delivery`);
+          }
+          set((s) => ({
+            deliveries: s.deliveries.map((d) => d.id === deliveryId
+              ? { ...d, status, ...(status === "Delivered" ? { recipient: info.recipient.trim(), signoff: info.signoff.trim() } : {}) }
+              : d),
+          }));
+          log("Delivery Release", label(p), `${delivery.status} → ${status}${status === "Delivered" ? ` · ${info.recipient.trim()} · ${info.signoff.trim()}` : ""}`);
         },
         adjust: (id, physical, reason) => {
           const p = find(id);

@@ -61,11 +61,13 @@ function ProductDialog({ p, onClose }: { p: Product; onClose: () => void }) {
           <div className="space-y-2"><Label>Category</Label>
             <Select value={f.category} onValueChange={(v) => setF({ ...f, category: v })}><SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{categories.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></div>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="space-y-2"><Label>Cost price (₱)</Label><Input type="number" min={0} step="0.01" value={f.cost ?? ""} onChange={(e) => setF({ ...f, cost: e.target.value === "" ? undefined : +e.target.value })} /></div>
             <div className="space-y-2"><Label>Price (₱)</Label><Input type="number" value={f.price} onChange={(e) => setF({ ...f, price: +e.target.value })} /></div>
             <div className="space-y-2"><Label>Stock</Label><Input type="number" value={f.stock} disabled={!!p.id} onChange={(e) => setF({ ...f, stock: +e.target.value })} /></div>
             <div className="space-y-2"><Label>Low-stock level</Label><Input type="number" value={f.low} onChange={(e) => setF({ ...f, low: +e.target.value })} /></div>
           </div>
+          <p className="text-xs text-muted-foreground">Cost price is optional until the purchase cost is known; it is not inferred from the selling price.</p>
           {p.id && <p className="text-xs text-muted-foreground">Use Stock-in to add stock to existing products.</p>}
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button onClick={save}>Save</Button></DialogFooter>

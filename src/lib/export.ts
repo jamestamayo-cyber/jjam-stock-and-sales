@@ -18,6 +18,12 @@ export function exportExcel(r: Report) {
   download(new Blob([html], { type: "application/vnd.ms-excel" }), fileName(r, "xls"));
 }
 
+export function exportCsv(r: Report) {
+  const cell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+  const csv = [r.columns, ...r.rows].map((row) => row.map(cell).join(",")).join("\r\n");
+  download(new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" }), fileName(r, "csv"));
+}
+
 export async function exportPdf(r: Report) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const doc = new jsPDF({ orientation: r.columns.length > 6 ? "landscape" : "portrait" });
