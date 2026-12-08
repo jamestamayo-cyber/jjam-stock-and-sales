@@ -27,7 +27,7 @@ function Dashboard() {
   const sales = useStore((s) => s.sales);
   const today = new Date().toDateString();
   const todaySales = sales.filter((s) => new Date(s.date).toDateString() === today).reduce((a, s) => a + s.amount, 0);
-  const low = products.filter((p) => statusOf(p) === "Low");
+  const low = products.filter((p) => statusOf(p) === "Low Stock");
   const out = products.filter((p) => statusOf(p) === "Out of Stock");
 
   const best = useMemo(() => {

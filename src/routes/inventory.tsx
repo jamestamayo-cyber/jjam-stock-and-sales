@@ -21,7 +21,7 @@ export const Route = createFileRoute("/inventory")({
   component: Inventory,
 });
 
-const empty: Product = { id: "", name: "", category: "Janitorial", stock: 0, low: 5, price: 0 };
+const empty: Product = { id: "", code: "", name: "", category: "Janitorial", unit: "Piece", location: "Tagaytay Branch", stock: 0, low: 5, price: 0 };
 
 function Inventory() {
   const [editing, setEditing] = useState<Product | null>(null);
@@ -83,7 +83,7 @@ function StockIn() {
   const p = products.find((x) => x.id === pid);
   const submit = () => {
     if (!p || qty < 1) return void toast.error("Select a product and quantity");
-    stockIn(pid, qty, note);
+    stockIn(pid, qty, { supplier: note || "Unspecified", ref: "" });
     toast.success(`Stock updated: ${p.name} ${p.stock} → ${p.stock + qty}`);
     setQty(1); setNote("");
   };

@@ -8,8 +8,8 @@ describe("stock rules", () => {
     expect(useStore.getState().products.find((p) => p.id === "p1")!.stock).toBe(48);
   });
   it("status is Low at the threshold and Out of Stock at zero", () => {
-    expect(statusOf({ id: "x", name: "", category: "", price: 1, low: 10, stock: 10 })).toBe("Low");
-    expect(statusOf({ id: "x", name: "", category: "", price: 1, low: 10, stock: 0 })).toBe("Out of Stock");
-    expect(statusOf({ id: "x", name: "", category: "", price: 1, low: 10, stock: 11 })).toBe("In Stock");
+    expect(statusOf({ low: 10, stock: 10 })).toBe("Low Stock");
+    expect(statusOf({ low: 10, stock: 0 })).toBe("Out of Stock");
+    expect(statusOf({ low: 10, stock: 11 })).toBe("In Stock");
   });
 });
