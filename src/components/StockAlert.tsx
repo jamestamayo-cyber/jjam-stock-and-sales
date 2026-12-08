@@ -43,9 +43,12 @@ function Healthy() {
 }
 
 export function OwnerStockAlert() {
+  const role = useStore((s) => s.role);
   const { out, low, pulse } = useAlerts();
   const [open, setOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const stockLink = role === "audit" ? "/stock" : "/inventory";
+  const stockLinkLabel = role === "audit" ? "Review stock" : "Restock items";
   if (out.length + low.length === 0) return <Healthy />;
   if (hidden) return (
     <button onClick={() => setHidden(false)} className="inline-flex items-center gap-2 rounded-full border border-destructive/30 bg-danger-soft px-3 py-1.5 text-xs font-semibold text-destructive">
@@ -65,7 +68,12 @@ export function OwnerStockAlert() {
           <span className="hidden text-sm text-muted-foreground sm:inline">Restock these items soon.</span>
         </div>
         <div className="flex shrink-0 items-center gap-1">
-          <Button size="sm" asChild className="hidden sm:inline-flex"><Link to="/inventory"><PackagePlus className="h-4 w-4" />Restock items</Link></Button>
+          <Button size="sm" asChild className="hidden sm:inline-flex">
+            <Link to={stockLink}>
+              <PackagePlus className="h-4 w-4" />
+              {stockLinkLabel}
+            </Link>
+          </Button>
           <Button size="sm" variant="ghost" onClick={() => setOpen(!open)} aria-expanded={open}>
             <span className="hidden sm:inline">{open ? "Hide" : "View details"}</span><ChevronDown className={cn("h-4 w-4 transition-transform", open && "rotate-180")} />
           </Button>
@@ -75,7 +83,12 @@ export function OwnerStockAlert() {
       {open && (
         <div className="flex flex-wrap gap-2 border-t px-4 py-3">
           {[...out, ...low].map((p) => <Chip key={p.id} p={p} />)}
-          <Button size="sm" asChild className="sm:hidden"><Link to="/inventory"><PackagePlus className="h-4 w-4" />Restock items</Link></Button>
+          <Button size="sm" asChild className="sm:hidden">
+            <Link to={stockLink}>
+              <PackagePlus className="h-4 w-4" />
+              {stockLinkLabel}
+            </Link>
+          </Button>
         </div>
       )}
     </section>

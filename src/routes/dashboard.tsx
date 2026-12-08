@@ -22,7 +22,8 @@ export function Stat({ label, value, icon: I, tone }: { label: string; value: st
   );
 }
 
-function Dashboard() {
+export function Dashboard() {
+  const role = useStore((s) => s.role);
   const products = useStore((s) => s.products);
   const sales = useStore((s) => s.sales);
   const today = new Date().toDateString();
@@ -46,8 +47,23 @@ function Dashboard() {
   }, [sales]);
 
   return (
-    <AppShell title="Dashboard" subtitle={new Date().toLocaleDateString("en-PH", { weekday: "long", month: "long", day: "numeric", year: "numeric" })} allow={["owner"]}
-      actions={<Button asChild><Link to="/sales">Record sale</Link></Button>}>
+    <AppShell
+      title="Dashboard"
+      subtitle={new Date().toLocaleDateString("en-PH", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })}
+      allow={["owner", "audit"]}
+      actions={
+        role === "owner" ? (
+          <Button asChild>
+            <Link to="/sales">Record sale</Link>
+          </Button>
+        ) : undefined
+      }
+    >
       <OwnerStockAlert />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Today's sales" value={peso(todaySales)} icon={TrendingUp} tone="bg-accent text-primary" />
@@ -67,7 +83,15 @@ function Dashboard() {
             <Tooltip formatter={(v: number) => peso(v)} /><Line type="monotone" dataKey="sales" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} />
           </LineChart></ResponsiveContainer></CardContent></Card>
       </div>
-      <Card><CardHeader className="flex-row items-center justify-between"><CardTitle className="text-base">Low stock alerts</CardTitle><Button variant="outline" size="sm" asChild><Link to="/inventory">Restock</Link></Button></CardHeader>
+      <Card>
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle className="text-base">Low stock alerts</CardTitle>
+          <Button variant="outline" size="sm" asChild>
+            <Link to={role === "audit" ? "/stock" : "/inventory"}>
+              {role === "audit" ? "View Stock" : "Restock"}
+            </Link>
+          </Button>
+        </CardHeader>
         <CardContent className="divide-y p-0">
           {[...out, ...low].map((p) => (
             <div key={p.id} className="flex items-center justify-between gap-4 px-6 py-3">
