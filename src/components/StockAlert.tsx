@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 function useAlerts() {
   const products = useStore((s) => s.products);
   const out = products.filter((p) => statusOf(p) === "Out of Stock");
-  const low = products.filter((p) => statusOf(p) === "Low");
+  const low = products.filter((p) => statusOf(p) === "Low Stock");
   // pulse briefly whenever the alert counts change
   const key = `${out.length}-${low.length}`;
   const prev = useRef(key);

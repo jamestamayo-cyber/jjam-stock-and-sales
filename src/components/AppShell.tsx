@@ -1,17 +1,19 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { BarChart3, Boxes, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingCart, Store, X } from "lucide-react";
-import { useStore, type Role, type Product, statusOf } from "@/lib/store";
+import { BarChart3, Boxes, ClipboardList, LayoutDashboard, LogOut, Menu, Package, Settings, ShoppingCart, Store, Truck, X } from "lucide-react";
+import { useStore, type Role, type Product, statusOf, isNearExpiry, homeOf, ROLE_LABEL } from "@/lib/store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const NAV: { to: string; label: string; icon: typeof Boxes; roles: Role[] }[] = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["owner"] },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["owner", "audit"] },
   { to: "/inventory", label: "Inventory", icon: Boxes, roles: ["owner"] },
   { to: "/sales", label: "Record Sales", icon: ShoppingCart, roles: ["owner", "cashier"] },
-  { to: "/stock", label: "View Stock", icon: Package, roles: ["cashier"] },
-  { to: "/reports", label: "Reports", icon: BarChart3, roles: ["owner"] },
+  { to: "/deliveries", label: "Deliveries & Stock-Out", icon: Truck, roles: ["delivery"] },
+  { to: "/stock", label: "Available Stock", icon: Package, roles: ["cashier", "delivery", "audit"] },
+  { to: "/reports", label: "Reports", icon: BarChart3, roles: ["owner", "audit"] },
+  { to: "/logs", label: "Activity Logs", icon: ClipboardList, roles: ["owner", "audit"] },
   { to: "/settings", label: "Settings", icon: Settings, roles: ["owner"] },
 ];
 
@@ -26,7 +28,12 @@ export function useHydratedStore() {
 
 export function StatusBadge({ p }: { p: Product }) {
   const s = statusOf(p);
-  return <Badge variant={s === "In Stock" ? "success" : s === "Low" ? "warning" : "danger"}>{s}</Badge>;
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      <Badge variant={s === "In Stock" ? "success" : s === "Low Stock" ? "warning" : "danger"}>{s}</Badge>
+      {isNearExpiry(p) && <Badge variant="outline" className="border-warning text-warning-foreground">Near Expiry</Badge>}
+    </span>
+  );
 }
 
 export function AppShell({ title, subtitle, allow, actions, children }: { title: string; subtitle?: string; allow: Role[]; actions?: ReactNode; children: ReactNode }) {
@@ -41,7 +48,7 @@ export function AppShell({ title, subtitle, allow, actions, children }: { title:
   useEffect(() => {
     if (!ready) return;
     if (!role) nav({ to: "/" });
-    else if (!allow.includes(role)) nav({ to: role === "owner" ? "/dashboard" : "/sales" });
+    else if (!allow.includes(role)) nav({ to: homeOf(role) });
   }, [ready, role, allow, nav]);
 
   if (!ready || !role || !allow.includes(role)) return <div className="min-h-screen bg-background" />;
@@ -67,7 +74,7 @@ export function AppShell({ title, subtitle, allow, actions, children }: { title:
       </nav>
       <div className="border-t border-sidebar-border p-4">
         <div className="text-sm font-medium text-sidebar-accent-foreground">{userName}</div>
-        <div className="mb-3 text-xs opacity-70">{role === "owner" ? "Owner / Admin" : "Cashier"}</div>
+        <div className="mb-3 text-xs opacity-70">{ROLE_LABEL[role]}</div>
         <button onClick={() => { logout(); nav({ to: "/" }); }} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-sidebar-accent">
           <LogOut className="h-4 w-4" />Sign out
         </button>

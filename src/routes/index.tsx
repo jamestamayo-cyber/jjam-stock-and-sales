@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Store, ShieldCheck, ShoppingCart } from "lucide-react";
+import { Store, ShieldCheck, ShoppingCart, Truck, ClipboardCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useStore, type Role } from "@/lib/store";
+import { useStore, homeOf, ROLE_LABEL, type Role } from "@/lib/store";
 import { useHydratedStore } from "@/components/AppShell";
 import { cn } from "@/lib/utils";
 
@@ -28,11 +28,13 @@ function Login() {
   const [username, setUsername] = useState("owner");
   const [password, setPassword] = useState("demo123");
 
-  const pick = (r: Role) => { setRole(r); setUsername(r === "owner" ? "owner" : "cashier1"); };
+  const users = useStore((s) => s.users);
+  const demo = (r: Role) => users.find((u) => u.role === r && u.active);
+  const pick = (r: Role) => { setRole(r); setUsername(demo(r)?.username ?? r); };
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    login(role, role === "owner" ? "Juan Tamayo" : "Maria Santos");
-    nav({ to: role === "owner" ? "/dashboard" : "/sales" });
+    login(role, demo(role)?.name ?? ROLE_LABEL[role]);
+    nav({ to: homeOf(role) });
   };
 
   return (
@@ -44,7 +46,7 @@ function Login() {
         </div>
         <div>
           <h2 className="max-w-md text-4xl font-bold leading-tight text-sidebar-accent-foreground">Integrated Inventory & Sales Monitoring</h2>
-          <p className="mt-4 max-w-md opacity-80">Bring in sales from the counter POS, keep stock levels accurate, and see what's selling — janitorial, office supplies, computers and CCTV.</p>
+          <p className="mt-4 max-w-md opacity-80">Bring in sales from the counter POS, keep stock levels accurate, and see what's selling — janitorial, office supplies, packaging, ICT and CCTV — across Tagaytay Branch and San Francisco Warehouse.</p>
         </div>
         <p className="text-xs opacity-60">Prototype · mock data only</p>
       </div>
@@ -55,7 +57,7 @@ function Login() {
             <p className="text-sm text-muted-foreground">Choose a role to explore the demo.</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            {([["owner", "Owner / Admin", ShieldCheck], ["cashier", "Cashier", ShoppingCart]] as const).map(([r, l, I]) => (
+            {([["owner", "Owner / Admin", ShieldCheck], ["cashier", "Cashier", ShoppingCart], ["delivery", "Delivery Staff", Truck], ["audit", "Audit Team", ClipboardCheck]] as const).map(([r, l, I]) => (
               <button type="button" key={r} onClick={() => pick(r)}
                 className={cn("flex flex-col items-start gap-2 rounded-lg border bg-card p-4 text-left text-sm font-medium transition", role === r ? "border-primary ring-2 ring-primary/20" : "hover:border-primary/40")}>
                 <I className={cn("h-5 w-5", role === r ? "text-primary" : "text-muted-foreground")} />{l}
@@ -64,7 +66,7 @@ function Login() {
           </div>
           <div className="space-y-2"><Label htmlFor="u">Username</Label><Input id="u" value={username} onChange={(e) => setUsername(e.target.value)} /></div>
           <div className="space-y-2"><Label htmlFor="p">Password</Label><Input id="p" type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-          <Button type="submit" className="w-full" size="lg">Sign in as {role === "owner" ? "Owner" : "Cashier"}</Button>
+          <Button type="submit" className="w-full" size="lg">Sign in as {ROLE_LABEL[role]}</Button>
         </form>
       </div>
     </div>
